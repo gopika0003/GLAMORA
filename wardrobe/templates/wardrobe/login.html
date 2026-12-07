@@ -1,0 +1,27 @@
+{% extends 'wardrobe/_auth_shell.html' %}
+{% block title %}Login | Glamora{% endblock %}
+{% block card %}
+<h1>Login</h1>
+<p class="auth-sub">Welcome back! Please login to your account.</p>
+{% if form.non_field_errors %}<div class="form-errors">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+<form method="post" action="{% url 'login' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field">
+    <label class="sr-only" for="{{ form.username.id_for_label }}">Username</label>
+    <div class="input-icon"><svg class="ic"><use href="#i-user"/></svg>{{ form.username }}</div>
+    {% if form.username.errors %}<div class="field-errors">{{ form.username.errors|join:", " }}</div>{% endif %}
+  </div>
+  <div class="field">
+    <label class="sr-only" for="{{ form.password.id_for_label }}">Password</label>
+    <div class="input-icon"><svg class="ic"><use href="#i-lock"/></svg>{{ form.password }}
+      <button type="button" class="reveal" data-reveal aria-label="Show password"><svg class="ic ic-sm"><use href="#i-eye"/></svg></button></div>
+    {% if form.password.errors %}<div class="field-errors">{{ form.password.errors|join:", " }}</div>{% endif %}
+  </div>
+  <div class="auth-row">
+    <label class="check">{{ form.remember_me }} Remember me</label>
+  </div>
+  <button type="submit" class="btn btn-primary btn-block">Login</button>
+</form>
+<p class="auth-switch">Don't have an account? <a href="{% url 'register' %}">Register here</a></p>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% comment %}A saved look's picture: the try-on result, or the outfit's own item photos.{% endcomment %}
+{% if look.picture_id %}
+  <img src="{% url 'private_image' look.picture_id %}" alt="{{ look.label }}" loading="lazy">
+{% else %}
+  {% with pieces=look.pieces %}
+    <div class="collage collage-{{ pieces|length }}">
+      {% for c in pieces %}<img src="{{ c.image_url }}" alt="{{ c.name }}" loading="lazy">{% empty %}<span class="placeholder"><svg class="ic"><use href="#i-image"/></svg>Items removed</span>{% endfor %}
+    </div>
+  {% endwith %}
+{% endif %}

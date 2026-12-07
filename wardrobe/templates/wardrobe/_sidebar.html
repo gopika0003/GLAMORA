@@ -1,0 +1,17 @@
+{% load static %}
+{% with page=request.resolver_match.url_name %}
+<aside class="sidebar" id="sidebar">
+  <a href="{% url 'dashboard' %}" class="sidebar-logo"><img src="{% static 'wardrobe/brand/glamora-logo.webp' %}" alt="Glamora" width="116" height="116"></a>
+  <nav class="side-nav" aria-label="Main">
+    <a href="{% url 'dashboard' %}" class="side-link{% if page == 'dashboard' %} is-active{% endif %}"><svg class="ic"><use href="#i-home"/></svg>Dashboard</a>
+    <a href="{% url 'my_wardrobe' %}" class="side-link{% if page == 'my_wardrobe' or page == 'saved_looks' or page == 'saved_look_detail' or page == 'delete_cloth' %} is-active{% endif %}"><svg class="ic"><use href="#i-hanger"/></svg>My Wardrobe</a>
+    <a href="{% url 'add_cloth' %}" class="side-link{% if page == 'add_cloth' %} is-active{% endif %}"><svg class="ic"><use href="#i-upload"/></svg>Upload</a>
+    <a href="{% url 'outfit_suggestions' %}" class="side-link{% if page == 'outfit_suggestions' %} is-active{% endif %}"><svg class="ic"><use href="#i-sparkles"/></svg>Outfit Suggestions</a>
+    <a href="{% url 'match_checker' %}" class="side-link{% if page == 'match_checker' %} is-active{% endif %}"><svg class="ic"><use href="#i-shuffle"/></svg>Mix &amp; Match</a>
+    <a href="{% url 'virtual_tryon' %}" class="side-link{% if page == 'virtual_tryon' or page == 'generate_avatar' %} is-active{% endif %}"><svg class="ic"><use href="#i-tryon"/></svg>Virtual Try-On</a>
+  </nav>
+  <div class="side-foot">
+    <a href="{% url 'logout' %}" class="side-link"><svg class="ic"><use href="#i-logout"/></svg>Logout</a>
+  </div>
+</aside>
+{% endwith %}

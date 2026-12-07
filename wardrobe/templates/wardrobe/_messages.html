@@ -1,0 +1,11 @@
+{% if messages %}
+<div class="toasts" role="status" aria-live="polite">
+  {% for message in messages %}
+    <div class="toast{% if message.tags == 'error' %} is-error{% endif %}">
+      <svg class="ic"><use href="#i-{% if message.tags == 'error' %}info{% else %}check{% endif %}"/></svg>
+      <p>{{ message }}</p>
+      <button type="button" aria-label="Dismiss"><svg class="ic ic-sm"><use href="#i-x"/></svg></button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}

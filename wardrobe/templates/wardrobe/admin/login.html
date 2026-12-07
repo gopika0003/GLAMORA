@@ -1,0 +1,23 @@
+{% extends 'wardrobe/_auth_shell.html' %}
+{% block title %}Admin login | Glamora{% endblock %}
+{% block card %}
+<div class="admin-login-badge"><svg class="ic"><use href="#i-shield"/></svg>Administrators only</div>
+<h1>Admin Login</h1>
+<p class="auth-sub">Sign in with an administrator account to manage Glamora users.</p>
+{% if form.non_field_errors %}<div class="form-errors">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+<form method="post" action="{% url 'admin_login' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field">
+    <label class="sr-only" for="{{ form.username.id_for_label }}">Admin username</label>
+    <div class="input-icon"><svg class="ic"><use href="#i-user"/></svg>{{ form.username }}</div>
+  </div>
+  <div class="field">
+    <label class="sr-only" for="{{ form.password.id_for_label }}">Password</label>
+    <div class="input-icon"><svg class="ic"><use href="#i-lock"/></svg>{{ form.password }}
+      <button type="button" class="reveal" data-reveal aria-label="Show password"><svg class="ic ic-sm"><use href="#i-eye"/></svg></button></div>
+  </div>
+  <button type="submit" class="btn btn-primary btn-block">Login as Admin</button>
+</form>
+<p class="auth-switch">Not an administrator? <a href="{% url 'login' %}">User login</a></p>
+{% endblock %}

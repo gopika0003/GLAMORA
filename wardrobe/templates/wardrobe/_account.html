@@ -1,0 +1,18 @@
+{% comment %}The profile button at the top right of every signed-in page: a plain user icon (never the
+user's photo or avatar) that opens the account menu.{% endcomment %}
+<details class="account">
+  <summary aria-label="Account menu for {{ request.user.username }}" title="{{ request.user.username }}">
+    <span class="account-icon"><svg class="ic"><use href="#i-user"/></svg></span>
+  </summary>
+  <div class="account-menu">
+    <div class="account-who">
+      <span class="account-icon account-icon-sm"><svg class="ic ic-sm"><use href="#i-user"/></svg></span>
+      <span><b>{{ request.user.username }}</b>{% if request.user.email %}<small>{{ request.user.email }}</small>{% endif %}</span>
+    </div>
+    <a href="{% url 'dashboard' %}"><svg class="ic ic-sm"><use href="#i-home"/></svg>Dashboard</a>
+    <a href="{% url 'generate_avatar' %}"><svg class="ic ic-sm"><use href="#i-tryon"/></svg>My avatar</a>
+    <a href="{% url 'saved_looks' %}"><svg class="ic ic-sm"><use href="#i-heart"/></svg>Saved looks</a>
+    {% if request.user.is_staff %}<a href="{% url 'admin_dashboard' %}"><svg class="ic ic-sm"><use href="#i-shield"/></svg>Admin panel</a>{% endif %}
+    <a href="{% url 'logout' %}"><svg class="ic ic-sm"><use href="#i-logout"/></svg>Log out</a>
+  </div>
+</details>

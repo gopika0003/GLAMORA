@@ -1,0 +1,46 @@
+{% extends 'wardrobe/admin/base.html' %}
+{% block title %}{{ member.username|default:"Blank account" }} | Glamora admin{% endblock %}
+{% block content %}
+<a href="{{ back_url }}" class="btn btn-outline btn-back"><svg class="ic"><use href="#i-arrow-left"/></svg>{{ back_label }}</a>
+<div class="page-head">
+  <div class="admin-user admin-user-lg">
+    <span class="account-icon"><svg class="ic"><use href="#i-{% if member.is_staff %}shield{% else %}user{% endif %}"/></svg></span>
+    <span><h1 class="page-title">{{ member.username|default:"(blank account)" }}</h1><small>{{ member.email|default:"no email" }}</small></span>
+  </div>
+  {% if not member.is_staff and member != request.user %}
+    <a href="{% url 'admin_user_detail' member.id %}" class="btn btn-danger"
+       data-confirm="{% url 'admin_delete_user' member.id %}" data-confirm-title="Delete this user?"
+       data-confirm-text="Are you sure you want to delete {{ member.username|default:'this blank account' }}? Their account, clothes, avatar, saved looks and activity will be permanently deleted."
+       data-confirm-button="Delete User"><svg class="ic"><use href="#i-trash"/></svg>Delete user</a>
+  {% endif %}
+</div>
+
+<div class="admin-grid admin-grid-even">
+  <section class="card admin-card">
+    <h2 class="section-title">Account</h2>
+    <dl class="admin-facts">
+      <dt>Username</dt><dd>{{ member.username|default:"(blank)" }}</dd>
+      <dt>Email</dt><dd>{{ member.email|default:"–" }}</dd>
+      <dt>Gender</dt><dd>{{ profile.get_gender_display|default:"Not set" }}</dd>
+      <dt>Registered</dt><dd>{{ member.date_joined|date:"j M Y, H:i"|default:"–" }}</dd>
+      <dt>Last login</dt><dd>{{ member.last_login|date:"j M Y, H:i"|default:"Never" }}</dd>
+      <dt>Role</dt><dd>{% if member.is_superuser %}Superuser{% elif member.is_staff %}Administrator{% else %}User{% endif %}</dd>
+      <dt>Avatar</dt><dd>{% if has_avatar %}Created{% else %}Not created{% endif %}</dd>
+    </dl>
+    <p class="admin-note"><svg class="ic ic-sm"><use href="#i-lock"/></svg>Passwords are stored encrypted and are never shown. Face photos, avatars and try-on pictures stay private to the user.</p>
+  </section>
+
+  <section class="card admin-card">
+    <h2 class="section-title">Usage</h2>
+    <div class="admin-counts">
+      <div><b>{{ member.items }}</b><span>Clothing items</span></div>
+      <div><b>{{ member.looks }}</b><span>Saved looks</span></div>
+      <div><b>{{ member.tryons }}</b><span>Try-ons</span></div>
+      <div><b>{{ by_action.delete_item|default:0 }}</b><span>Items deleted</span></div>
+    </div>
+    {% if categories %}
+      <div class="breakdown">{% for c in categories %}<span class="badge">{{ c.label }}&nbsp;<b>{{ c.n }}</b></span>{% endfor %}</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

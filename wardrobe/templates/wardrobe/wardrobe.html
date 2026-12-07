@@ -1,0 +1,54 @@
+{% extends 'wardrobe/base_app.html' %}
+{% block title %}My Wardrobe | Glamora{% endblock %}
+{% block content %}
+{% include 'wardrobe/_wardrobe_head.html' %}
+
+{% if total %}
+  <div class="pills" style="margin-bottom:22px">
+    <a href="{% url 'my_wardrobe' %}" class="pill{% if not selected_category %} is-active{% endif %}">All <span class="count">{{ total }}</span></a>
+    {% for f in filters %}
+      <a href="?category={{ f.key }}" class="pill{% if selected_category == f.key %} is-active{% endif %}">{{ f.label }} <span class="count">{{ f.count }}</span></a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if clothes %}
+  <div class="item-grid">
+    {% for item in clothes %}
+      <article class="card card-hover item rise" style="--i:{{ forloop.counter0|add:0 }}">
+        <a href="{{ item.image_url }}" class="item-media" target="_blank" rel="noopener"
+           data-view-image="{{ item.image_url }}" data-view-title="{{ item.name }}"
+           data-view-meta="{{ item.category|capfirst }} · {{ item.color|default:'Unknown colour' }}">
+          <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy">
+        </a>
+        <div class="item-tools">
+          <a href="{{ item.image_url }}" class="icon-btn" target="_blank" rel="noopener" aria-label="View full image of {{ item.name }}" title="View full image"
+             data-view-image="{{ item.image_url }}" data-view-title="{{ item.name }}"
+             data-view-meta="{{ item.category|capfirst }} · {{ item.color|default:'Unknown colour' }}"><svg class="ic"><use href="#i-eye"/></svg></a>
+          <a href="{% url 'delete_cloth' item.id %}" class="icon-btn is-danger" aria-label="Delete {{ item.name }}" title="Delete"
+             data-confirm="{% url 'delete_cloth' item.id %}" data-confirm-title="Delete this item?"
+             data-confirm-text="Are you sure you want to delete this clothing item?" data-confirm-button="Confirm Delete"><svg class="ic"><use href="#i-trash"/></svg></a>
+        </div>
+        <div class="item-body">
+          <div class="item-name">{{ item.name }}</div>
+          <div class="item-meta">{{ item.category|capfirst|default:"Uncategorised" }}</div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% elif total %}
+  <div class="empty">
+    <svg class="ic"><use href="#i-hanger"/></svg>
+    <h3>Nothing in this category yet</h3>
+    <p>Upload a piece and Glamora will file it here automatically.</p>
+    <a href="{% url 'add_cloth' %}" class="btn btn-primary"><svg class="ic"><use href="#i-upload"/></svg>Upload an item</a>
+  </div>
+{% else %}
+  <div class="empty">
+    <svg class="ic"><use href="#i-hanger"/></svg>
+    <h3>Your wardrobe is empty</h3>
+    <p>Upload your first item to get AI tagging, outfit ideas and virtual try-on.</p>
+    <a href="{% url 'add_cloth' %}" class="btn btn-primary"><svg class="ic"><use href="#i-upload"/></svg>Upload your clothes</a>
+  </div>
+{% endif %}
+{% endblock %}

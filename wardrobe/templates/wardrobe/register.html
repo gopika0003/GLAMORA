@@ -1,0 +1,387 @@
+
+{% extends 'wardrobe/_auth_shell.html' %}
+{% block title %}Register | Glamora{% endblock %}
+
+{% block card %}
+
+<h1>Register</h1>
+<p class="auth-sub">Create your Glamora account.</p>
+
+{% if form.non_field_errors %}
+  <div class="form-errors" role="alert">
+    {% for error in form.non_field_errors %}
+      {{ error }}
+    {% endfor %}
+  </div>
+{% endif %}
+
+<form method="post" action="{% url 'register' %}" id="registerForm" novalidate>
+  {% csrf_token %}
+
+  <!-- NAME -->
+  <div class="field">
+    <label class="sr-only" for="{{ form.username.id_for_label }}">
+      Name
+    </label>
+
+    <div class="input-icon">
+      <svg class="ic"><use href="#i-user"/></svg>
+      {{ form.username }}
+    </div>
+
+    <div class="field-errors" id="usernameError" role="alert">
+      {% if form.username.errors %}
+        {{ form.username.errors|join:", " }}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- GMAIL -->
+  <div class="field">
+    <label class="sr-only" for="{{ form.email.id_for_label }}">
+      Gmail
+    </label>
+
+    <div class="input-icon">
+      <svg class="ic"><use href="#i-mail"/></svg>
+      {{ form.email }}
+    </div>
+
+    <div class="field-errors" id="emailError" role="alert">
+      {% if form.email.errors %}
+        {{ form.email.errors|join:", " }}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- GENDER -->
+  <div class="field">
+    <label class="sr-only" for="{{ form.gender.id_for_label }}">
+      Gender
+    </label>
+
+    <div class="input-icon">
+      <svg class="ic"><use href="#i-gender"/></svg>
+      {{ form.gender }}
+    </div>
+
+    <div class="field-errors" role="alert">
+      {% if form.gender.errors %}
+        {{ form.gender.errors|join:", " }}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- PASSWORD -->
+  <div class="field">
+    <label class="sr-only" for="{{ form.password1.id_for_label }}">
+      Password
+    </label>
+
+    <div class="input-icon password-wrapper">
+      <svg class="ic"><use href="#i-lock"/></svg>
+
+      {{ form.password1 }}
+
+      <button
+        type="button"
+        class="reveal"
+        data-password-target="{{ form.password1.id_for_label }}"
+        aria-label="Show password"
+        aria-pressed="false">
+
+        <svg class="ic ic-sm" aria-hidden="true">
+          <use href="#i-eye"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="field-errors" id="password1Error" role="alert">
+      {% if form.password1.errors %}
+        {{ form.password1.errors|join:" " }}
+      {% endif %}
+    </div>
+
+    <small class="password-help">
+      Password must contain at least 8 characters.
+    </small>
+  </div>
+
+  <!-- CONFIRM PASSWORD -->
+  <div class="field">
+    <label class="sr-only" for="{{ form.password2.id_for_label }}">
+      Confirm password
+    </label>
+
+    <div class="input-icon password-wrapper">
+      <svg class="ic"><use href="#i-lock"/></svg>
+
+      {{ form.password2 }}
+
+      <button
+        type="button"
+        class="reveal"
+        data-password-target="{{ form.password2.id_for_label }}"
+        aria-label="Show password"
+        aria-pressed="false">
+
+        <svg class="ic ic-sm" aria-hidden="true">
+          <use href="#i-eye"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="field-errors" id="password2Error" role="alert">
+      {% if form.password2.errors %}
+        {{ form.password2.errors|join:" " }}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- REGISTER BUTTON -->
+  <button type="submit" class="btn btn-primary btn-block">
+    Register
+  </button>
+
+</form>
+
+<p class="auth-switch">
+  Already have an account?
+  <a href="{% url 'login' %}">Login here</a>
+</p>
+
+<style>
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 52px !important;
+}
+
+.password-wrapper .reveal {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.password-wrapper .reveal:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.password-wrapper .reveal:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.password-help {
+  display: block;
+  margin-top: 6px;
+  color: #74796f;
+  font-size: 14px;
+}
+
+.field-errors {
+  color: #b83c32;
+  font-size: 13px;
+  margin-top: 5px;
+}
+</style>
+
+<script>
+(function () {
+  // SHOW / HIDE PASSWORD
+  function initializePasswordToggle() {
+    document.querySelectorAll("[data-password-target]").forEach(
+      function (button) {
+
+        // Prevent duplicate click handlers.
+        if (button.dataset.toggleInitialized === "true") {
+          return;
+        }
+
+        button.dataset.toggleInitialized = "true";
+
+        button.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const inputId = button.getAttribute("data-password-target");
+          const input = document.getElementById(inputId);
+
+          if (!input) {
+            console.error("Password input not found:", inputId);
+            return;
+          }
+
+          const revealPassword = input.type === "password";
+
+          input.type = revealPassword ? "text" : "password";
+
+          button.setAttribute(
+            "aria-label",
+            revealPassword ? "Hide password" : "Show password"
+          );
+
+          button.setAttribute(
+            "aria-pressed",
+            revealPassword ? "true" : "false"
+          );
+
+          // Retain the eye icon so no extra SVG symbol is required.
+          input.focus();
+        });
+      }
+    );
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializePasswordToggle
+    );
+  } else {
+    initializePasswordToggle();
+  }
+})();
+
+// REGISTRATION VALIDATION
+(function () {
+  const form = document.getElementById("registerForm");
+
+  if (!form) return;
+
+  const username = document.getElementById(
+    "{{ form.username.id_for_label }}"
+  );
+
+  const email = document.getElementById(
+    "{{ form.email.id_for_label }}"
+  );
+
+  const password1 = document.getElementById(
+    "{{ form.password1.id_for_label }}"
+  );
+
+  const password2 = document.getElementById(
+    "{{ form.password2.id_for_label }}"
+  );
+
+  const nameError = document.getElementById("usernameError");
+  const emailError = document.getElementById("emailError");
+  const password1Error = document.getElementById("password1Error");
+  const password2Error = document.getElementById("password2Error");
+
+  function validateName() {
+    const value = username.value.trim();
+
+    if (!value) {
+      nameError.textContent = "Name is required.";
+      return false;
+    }
+
+    if (!/^[A-Za-z ]{2,50}$/.test(value)) {
+      nameError.textContent =
+        "Enter 2–50 letters and spaces only. Numbers and special symbols are not allowed.";
+      return false;
+    }
+
+    nameError.textContent = "";
+    return true;
+  }
+
+  function validateEmail() {
+    const value = email.value.trim();
+
+    const pattern =
+      /^[A-Za-z0-9](?:[A-Za-z0-9._+-]*[A-Za-z0-9])?@gmail\.com$/i;
+
+    if (!value) {
+      emailError.textContent = "Gmail address is required.";
+      return false;
+    }
+
+    if (
+      !pattern.test(value) ||
+      value.split("@")[0].includes("..")
+    ) {
+      emailError.textContent =
+        "Enter a valid Gmail address, such as example@gmail.com.";
+      return false;
+    }
+
+    emailError.textContent = "";
+    return true;
+  }
+
+  function validatePassword() {
+    if (password1.value.length < 8) {
+      password1Error.textContent =
+        "Password must contain at least 8 characters.";
+      return false;
+    }
+
+    password1Error.textContent = "";
+    return true;
+  }
+
+  function validateConfirmPassword() {
+    if (!password2.value) {
+      password2Error.textContent =
+        "Please confirm your password.";
+      return false;
+    }
+
+    if (password1.value !== password2.value) {
+      password2Error.textContent =
+        "Passwords do not match.";
+      return false;
+    }
+
+    password2Error.textContent = "";
+    return true;
+  }
+
+  username.addEventListener("input", validateName);
+  email.addEventListener("input", validateEmail);
+
+  password1.addEventListener("input", function () {
+    validatePassword();
+
+    if (password2.value) {
+      validateConfirmPassword();
+    }
+  });
+
+  password2.addEventListener("input", validateConfirmPassword);
+
+  form.addEventListener("submit", function (event) {
+    const valid =
+      validateName() &&
+      validateEmail() &&
+      validatePassword() &&
+      validateConfirmPassword();
+
+    if (!valid) {
+      event.preventDefault();
+    }
+  });
+})();
+</script>
+
+{% endblock %}

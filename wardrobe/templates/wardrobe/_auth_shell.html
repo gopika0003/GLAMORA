@@ -1,0 +1,14 @@
+{% extends 'wardrobe/base.html' %}
+{% load static %}
+{% comment %}The frame shared by the login and register pages: one form per page, never both.{% endcomment %}
+{% block body_class %}auth{% endblock %}
+{% block body %}
+<div class="auth-bg" aria-hidden="true"><div class="petals" data-petals="10"></div></div>
+<div class="auth-wrap">
+  <a href="{% url 'landing' %}" class="auth-logo"><img src="{% static 'wardrobe/brand/glamora-logo.webp' %}" alt="Glamora" width="92" height="92"></a>
+  <section class="auth-card">
+    {% block card %}{% endblock %}
+  </section>
+  <a href="{% url 'landing' %}" class="auth-home"><svg class="ic ic-sm"><use href="#i-arrow-left"/></svg> Back to home</a>
+</div>
+{% endblock %}

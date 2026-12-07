@@ -1,0 +1,76 @@
+{% extends 'wardrobe/base_app.html' %}
+{% load static %}
+{% block title %}Upload | Glamora{% endblock %}
+{% block content %}
+<div class="upload-page">
+  {% comment %}Line drawings of clothes drifting behind the page (decoration only).{% endcomment %}
+  <div class="upload-art" aria-hidden="true">
+    <svg class="art art-1" viewBox="0 0 48 48"><path d="M19 5h10M20 5l-2 9-9 29h30l-9-29-2-9"/><path d="M18 14h12"/><path d="M14 30c3 1.5 6.5 1.5 10 0s7-1.5 10 0"/></svg>
+    <svg class="art art-2" viewBox="0 0 24 24"><use href="#i-hanger"/></svg>
+    <svg class="art art-3" viewBox="0 0 24 24"><use href="#i-shirt"/></svg>
+    <svg class="art art-4" viewBox="0 0 48 48"><path d="M14 6h20l3 36h-9l-4-22-4 22h-9Z"/><path d="M14 11h20"/><path d="M24 6v6"/></svg>
+    <svg class="art art-5" viewBox="0 0 48 48"><rect x="8" y="17" width="32" height="24" rx="4"/><path d="M17 17v-3a7 7 0 0 1 14 0v3"/><path d="M8 25h32"/></svg>
+  </div>
+
+  <div class="upload-layout">
+    <div>
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Upload Your Style</h1>
+          <p class="page-sub">Add a photo of one clothing item. There is nothing to fill in: Glamora's AI works out the rest.</p>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" class="card upload-card rise" data-busy="Uploading and tagging…">
+        {% csrf_token %}
+        <label class="dropzone" data-dropzone data-max-bytes="5242880">
+          {{ form.image }}
+          <img data-preview class="dropzone-preview" alt="Your photo" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>
+          <span class="dropzone-title" data-drop-title>Drag &amp; drop your image here</span>
+          <span class="dropzone-or">or</span>
+          <span class="btn btn-sm btn-outline">Click to browse</span>
+          <span class="dropzone-note">Supported formats: JPG, PNG, WEBP (max 5 MB)</span>
+        </label>
+        <div class="field-errors" data-drop-error hidden></div>
+        {% if form.image.errors %}
+          <div class="alert alert-error upload-error" role="alert" data-server-error>
+            <svg class="ic"><use href="#i-info"/></svg>
+            <span>{{ form.image.errors|join:" " }}</span>
+          </div>
+        {% endif %}
+
+        <div class="ai-reads">
+          <span class="ai-reads-title"><svg class="ic ic-sm"><use href="#i-sparkles"/></svg>Detected automatically</span>
+          <span class="ai-chip"><svg class="ic ic-sm"><use href="#i-hanger"/></svg>Category</span>
+          <span class="ai-chip"><svg class="ic ic-sm"><use href="#i-palette"/></svg>Colour</span>
+          <span class="ai-chip"><svg class="ic ic-sm"><use href="#i-tag"/></svg>Style</span>
+          <span class="ai-chip"><svg class="ic ic-sm"><use href="#i-layers"/></svg>Pattern</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"><svg class="ic"><use href="#i-upload"/></svg>Upload</button>
+      </form>
+    </div>
+
+    {% comment %}A phone showing what happens next: the piece tagged and tried on. Decoration only.{% endcomment %}
+    <div class="phone-stage" aria-hidden="true">
+      <div class="phone-glow"></div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-bar"><span>9:41</span><img src="{% static 'wardrobe/brand/glamora-logo.webp' %}" alt="" width="26" height="26"><span class="phone-dots"></span></div>
+          <div class="phone-title">Virtual Try-On</div>
+          <div class="phone-photo">
+            <img src="{% static 'wardrobe/img/hero-outfit.webp' %}" alt="" class="phone-outfit">
+            <span class="phone-scan"></span>
+          </div>
+          <div class="phone-tags">
+            <span>Cream top</span><span>Casual</span><span>Plain</span>
+          </div>
+          <div class="phone-btn"><svg class="ic ic-sm"><use href="#i-tryon"/></svg>Try it on</div>
+        </div>
+      </div>
+      <div class="phone-float phone-float-1"><svg class="ic ic-sm"><use href="#i-check"/></svg>Added to wardrobe</div>
+      <div class="phone-float phone-float-2"><svg class="ic ic-sm"><use href="#i-sparkles"/></svg>AI tagged</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

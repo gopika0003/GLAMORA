@@ -1,0 +1,17 @@
+{% comment %}One shared "are you sure?" popup. Any link with data-confirm="<url>" opens it; the form only
+posts (and deletes) when the user presses the confirm button.{% endcomment %}
+<div class="modal" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-card">
+    <div class="modal-icon"><svg class="ic ic-lg"><use href="#i-trash"/></svg></div>
+    <h2 class="modal-title" id="confirmTitle">Delete?</h2>
+    <p class="modal-text" id="confirmText">Are you sure?</p>
+    <form method="post" id="confirmForm">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-modal-close data-autofocus>Cancel</button>
+        <button type="submit" class="btn btn-danger" id="confirmBtn">Confirm Delete</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+{% comment %}Full-size picture viewer: the original image at its own proportions, never cropped.{% endcomment %}
+<div class="modal" id="viewerModal" hidden role="dialog" aria-modal="true" aria-label="Full picture">
+  <figure class="viewer">
+    <button type="button" class="viewer-close" data-modal-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    <img id="viewerImg" alt="">
+    <figcaption>
+      <div class="viewer-title" id="viewerTitle"></div>
+      <div class="viewer-meta" id="viewerMeta"></div>
+      <p class="viewer-text" id="viewerText" hidden></p>
+    </figcaption>
+  </figure>
+</div>

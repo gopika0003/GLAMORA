@@ -1,0 +1,30 @@
+{% comment %}One suggested outfit: its real wardrobe photos, a Save Outfit button and a try-on link.{% endcomment %}
+<article class="card card-hover outfit rise" id="outfit-{{ outfit.key }}" style="--i:{{ forloop.counter0 }}">
+  <div class="outfit-media">
+    {% for item in outfit.items %}
+      <button type="button" data-view-image="{{ item.image_url }}" data-view-title="{{ item.name }}"
+              data-view-meta="{{ item.category|capfirst }} · {{ item.color }}" aria-label="View {{ item.name }}">
+        <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy">
+      </button>
+    {% endfor %}
+  </div>
+  <div class="outfit-body">
+    <div class="outfit-title">{% for item in outfit.items %}{{ item.name }}{% if not forloop.last %} + {% endif %}{% endfor %}</div>
+    <div class="outfit-meta"><span class="badge{% if outfit.score and outfit.score >= 85 %} badge-gold{% endif %}">{{ outfit.match_label }}{% if outfit.score %} · {{ outfit.score }}/100{% endif %}</span><span>{{ outfit.label }}</span></div>
+    {% if outfit.reason %}<p class="outfit-reason">{{ outfit.reason }}</p>{% endif %}
+    <div class="outfit-actions">
+      {% if outfit.saved %}
+        <span class="btn btn-sm btn-saved"><svg class="ic ic-sm"><use href="#i-check"/></svg>Saved</span>
+      {% else %}
+        <form method="post" action="{% url 'save_outfit' %}">
+          {% csrf_token %}
+          <input type="hidden" name="source" value="suggestion">
+          <input type="hidden" name="next" value="{{ request.get_full_path }}#outfit-{{ outfit.key }}">
+          {% for item in outfit.items %}<input type="hidden" name="cloth_ids" value="{{ item.id }}">{% endfor %}
+          <button type="submit" class="btn btn-sm btn-primary"><svg class="ic ic-sm"><use href="#i-heart"/></svg>Save Outfit</button>
+        </form>
+      {% endif %}
+      <a href="{% url 'virtual_tryon' %}?items={{ outfit.ids }}" class="btn btn-sm btn-outline"><svg class="ic ic-sm"><use href="#i-tryon"/></svg>Try this on</a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,15 @@
+{% extends 'wardrobe/base.html' %}
+{% load static %}
+{% block title %}No access | Glamora{% endblock %}
+{% block body_class %}auth{% endblock %}
+{% block body %}
+<div class="auth-bg" aria-hidden="true"></div>
+<div class="auth-wrap">
+  <a href="{% url 'landing' %}" class="auth-logo"><img src="{% static 'wardrobe/brand/glamora-logo.webp' %}" alt="Glamora" width="92" height="92"></a>
+  <section class="auth-card" style="text-align:center">
+    <h1>No access</h1>
+    <p class="auth-sub">This page is for Glamora administrators only.</p>
+    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'landing' %}{% endif %}" class="btn btn-primary btn-block">Back to Glamora</a>
+  </section>
+</div>
+{% endblock %}

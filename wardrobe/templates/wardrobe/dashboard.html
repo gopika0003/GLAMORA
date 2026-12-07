@@ -1,0 +1,71 @@
+{% extends 'wardrobe/base_app.html' %}
+{% load static %}
+{% block title %}Dashboard | Glamora{% endblock %}
+{% block content %}
+<div class="dash">
+  <div>
+    <h1 class="hello">Hello, {{ request.user.username }}! 👋</h1>
+    <p class="page-sub">Your personal style journey starts here.</p>
+
+    <div class="stats">
+      <a href="{% url 'my_wardrobe' %}" class="card card-hover stat rise" style="--i:0">
+        <div><div class="stat-label">Total Items</div><div class="stat-value">{{ total_items }}</div></div>
+        <span class="stat-icon"><svg class="ic"><use href="#i-hanger"/></svg></span>
+      </a>
+      <a href="{% url 'saved_looks' %}" class="card card-hover stat rise" style="--i:1">
+        <div><div class="stat-label">Saved Looks</div><div class="stat-value">{{ saved_count }}</div></div>
+        <span class="stat-icon"><svg class="ic"><use href="#i-heart"/></svg></span>
+      </a>
+    </div>
+
+    <h2 class="section-title">Quick Actions</h2>
+    <div class="actions-grid">
+      <a href="{% url 'add_cloth' %}" class="card card-hover action rise" style="--i:3">
+        <span class="action-icon"><svg class="ic"><use href="#i-upload"/></svg></span>
+        <span><span class="action-title">Upload Item</span><br><span class="action-text">Add a piece to your wardrobe</span></span>
+      </a>
+      <a href="{% url 'outfit_suggestions' %}" class="card card-hover action rise" style="--i:4">
+        <span class="action-icon"><svg class="ic"><use href="#i-sparkles"/></svg></span>
+        <span><span class="action-title">Get Outfit Suggestion</span><br><span class="action-text">Ideas for your mood and occasion</span></span>
+      </a>
+      <a href="{% if has_avatar %}{% url 'virtual_tryon' %}{% else %}{% url 'generate_avatar' %}{% endif %}" class="card card-hover action rise" style="--i:5">
+        <span class="action-icon"><svg class="ic"><use href="#i-tryon"/></svg></span>
+        <span><span class="action-title">Virtual Try-On</span><br><span class="action-text">{% if has_avatar %}See an outfit on your avatar{% else %}Create your avatar first{% endif %}</span></span>
+      </a>
+      <a href="{% url 'my_wardrobe' %}" class="card card-hover action rise" style="--i:6">
+        <span class="action-icon"><svg class="ic"><use href="#i-hanger"/></svg></span>
+        <span><span class="action-title">My Wardrobe</span><br><span class="action-text">Manage your collection</span></span>
+      </a>
+    </div>
+
+    <h2 class="section-title">Recently Added</h2>
+    {% if recent %}
+      <div class="mini-grid">
+        {% for item in recent %}
+          <a href="{{ item.image_url }}" class="card card-hover mini rise" style="--i:{{ forloop.counter }}"
+             data-view-image="{{ item.image_url }}" data-view-title="{{ item.name }}" data-view-meta="{{ item.category|capfirst }} · {{ item.color }}">
+            <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy"><span>{{ item.name }}</span>
+          </a>
+        {% endfor %}
+      </div>
+      {% if category_breakdown %}
+        <div class="breakdown" style="margin-top:16px">
+          {% for cat in category_breakdown %}<span class="badge">{{ cat.label }}&nbsp;<b>{{ cat.count }}</b></span>{% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        <svg class="ic"><use href="#i-hanger"/></svg>
+        <h3>Your wardrobe is empty</h3>
+        <p>Upload your first item and Glamora will tag it and start suggesting outfits.</p>
+        <a href="{% url 'add_cloth' %}" class="btn btn-primary"><svg class="ic"><use href="#i-upload"/></svg>Upload your clothes</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="quote-card rise" style="--i:2">
+    <img src="{% static 'wardrobe/img/card-outfit.webp' %}" alt="">
+    <blockquote>Good style<br>is a form of<br>self-respect.<svg class="ic"><use href="#i-heart"/></svg></blockquote>
+  </aside>
+</div>
+{% endblock %}

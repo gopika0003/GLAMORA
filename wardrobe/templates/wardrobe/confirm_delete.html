@@ -1,0 +1,17 @@
+{% extends 'wardrobe/base_app.html' %}
+{% comment %}Shown only when the popup cannot open (JavaScript off): the same question, the same two choices.{% endcomment %}
+{% block title %}Delete item | Glamora{% endblock %}
+{% block content %}
+<div class="card confirm-page">
+  <img src="{{ cloth.image_url }}" alt="{{ cloth.name }}">
+  <h1 class="modal-title">Delete this item?</h1>
+  <p class="modal-text">Are you sure you want to delete this clothing item?</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="btn-row">
+      <a href="{% url 'my_wardrobe' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-danger">Confirm Delete</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

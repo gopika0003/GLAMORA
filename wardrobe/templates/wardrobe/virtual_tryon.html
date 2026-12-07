@@ -1,0 +1,125 @@
+{% extends 'wardrobe/base_app.html' %}
+{% block title %}Virtual Try-On | Glamora{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Virtual Try-On</h1>
+    <p class="page-sub">Pick from your wardrobe and see it on your own avatar, exactly as it is.</p>
+  </div>
+</div>
+
+{% if limit_reached %}
+  <div class="limit-box rise" role="alert">
+    <span class="limit-emoji" aria-hidden="true">🌸</span>
+    <div>{{ limit_message }}
+      {% if allowance.resets_at %}<span class="countdown" data-countdown="{{ allowance.resets_at|date:'c' }}" data-limit="{{ allowance.limit }}">Your next {{ allowance.limit }} attempts will be available in {{ allowance.wait_text }}.</span>{% endif %}
+    </div>
+  </div>
+{% endif %}
+{% if error %}<div class="alert alert-error"><svg class="ic"><use href="#i-info"/></svg><span>{{ error }}</span></div>{% endif %}
+
+<div class="tryon-top">
+  <div class="stage">
+    <div class="card frame rise">
+      <div class="frame-box"><img src="{% url 'private_image' avatar_id %}" alt="Your avatar"></div>
+      <div class="frame-label">Your avatar</div>
+      <div class="frame-sub">&nbsp;</div>
+      <div class="frame-actions">
+        <form method="post" action="{% url 'delete_avatar' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-danger-outline" data-confirm="{% url 'delete_avatar' %}"
+                  data-confirm-title="Delete your avatar?" data-confirm-text="Your avatar and its face photo will be deleted. You can create a new one straight away."
+                  data-confirm-button="Delete avatar"><svg class="ic ic-sm"><use href="#i-trash"/></svg>Delete avatar</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card frame rise" style="--i:1">
+      <div class="frame-box">
+        {% if result %}
+          <img src="{% url 'private_image' result.image_id %}" alt="Try-on result">
+        {% else %}
+          <div class="placeholder"><svg class="ic"><use href="#i-sparkles"/></svg>Your try-on result will appear here</div>
+        {% endif %}
+        <div class="loading" id="loading" hidden><div class="spinner"></div><div id="loadingText">Dressing your avatar…</div></div>
+      </div>
+      <div class="frame-label">Try-on result</div>
+      <div class="frame-sub">{% if result %}{{ result.label }}{% else %}&nbsp;{% endif %}</div>
+      <div class="frame-actions">
+        {% if result and result.saved_id %}
+          <a href="{% url 'saved_look_detail' result.saved_id %}" class="btn btn-sm btn-saved"><svg class="ic ic-sm"><use href="#i-check"/></svg>Saved · view</a>
+        {% elif result %}
+          <form method="post" action="{% url 'save_look' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-primary"><svg class="ic ic-sm"><use href="#i-heart"/></svg>Save Look</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="tryon-side">
+  <aside class="card tips-card rise" style="--i:2">
+    <h3>For the best result</h3>
+    <ul class="tips">
+      <li><svg class="ic"><use href="#i-check"/></svg>Your clothes are copied exactly as photographed, so use a clear photo of one item.</li>
+      <li><svg class="ic"><use href="#i-check"/></svg>Busy backgrounds are removed automatically before the try-on.</li>
+      <li><svg class="ic"><use href="#i-check"/></svg>Tops, kurtis, dresses, and sarees are never tucked in: they hang loose and natural, keeping their exact length, material, and design.</li>
+      <li><svg class="ic"><use href="#i-check"/></svg>A top and a bottom take 1 to 2 minutes. Keep this page open.</li>
+    </ul>
+  </aside>
+  </div>
+</div>
+
+<section class="card picker">
+  <h2 class="picker-title">Choose what to wear</h2>
+
+  {% if has_clothes %}
+    <form method="post" id="tryonForm" data-remaining="{{ allowance.remaining }}">
+      {% csrf_token %}
+      {% for group in groups %}
+        <div class="group-title">{{ group.heading }}</div>
+        <div class="pick-grid">
+          {% for entry in group.items %}
+            {% with c=entry.cloth %}
+            <label class="pick">
+              <input type="checkbox" name="cloth_ids" value="{{ c.id }}" data-slot="{{ entry.slot }}" data-kind="{{ entry.kind }}"
+                     data-label="{{ c.name }}" {% if c.id in selected_ids %}checked{% endif %}>
+              <div class="pick-card"><img src="{{ c.image_url }}" alt="{{ c.name }}" loading="lazy"><span>{{ c.name }}</span></div>
+              <span class="pick-tick"><svg class="ic"><use href="#i-check"/></svg></span>
+            </label>
+            {% endwith %}
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="sticky-bar">
+        <div>
+          <div class="summary" id="summary">Nothing selected yet</div>
+          <div class="hint" id="hint"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="tryBtn"><svg class="ic"><use href="#i-sparkles"/></svg>Try It On</button>
+      </div>
+    </form>
+  {% else %}
+    <div class="empty" style="margin-top:16px">
+      <svg class="ic"><use href="#i-hanger"/></svg>
+      <h3>Your wardrobe is empty</h3>
+      <p>Add some clothes to try them on your avatar.</p>
+      <a href="{% url 'add_cloth' %}" class="btn btn-primary"><svg class="ic"><use href="#i-upload"/></svg>Upload your clothes</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_modals %}
+<div class="modal" id="limitModal" hidden role="dialog" aria-modal="true" aria-labelledby="limitTitle">
+  <div class="modal-card">
+    <div class="modal-icon is-soft" aria-hidden="true">🌸</div>
+    <h2 class="modal-title" id="limitTitle">See you tomorrow!</h2>
+    <p class="modal-text">{{ limit_message }}</p>
+    {% if allowance.resets_at %}<p class="quota-note" style="margin-top:10px" data-countdown="{{ allowance.resets_at|date:'c' }}" data-limit="{{ allowance.limit }}">Your next {{ allowance.limit }} attempts will be available in {{ allowance.wait_text }}.</p>{% endif %}
+    <div class="modal-actions"><button type="button" class="btn btn-primary" data-modal-close data-autofocus>Okay</button></div>
+  </div>
+</div>
+{% endblock %}

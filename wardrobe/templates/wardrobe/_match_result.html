@@ -1,0 +1,59 @@
+{% comment %}The Mix & Match rating panel. Rendered with the page, and again by the match_rating view
+each time the picked items change, so the page can swap it in without reloading.{% endcomment %}
+{% if result %}
+<div class="card match-card" data-score="{{ result.score }}" data-label="{{ result.label }}">
+  <div class="match-top">
+    <div class="score" style="--score:{{ result.score }}" role="img" aria-label="Outfit rating {{ result.score }} out of 100">
+      <span>{{ result.score }}<small>out of 100</small></span>
+    </div>
+    <div>
+      <p class="eyebrow">Outfit rating</p>
+      <h2 class="match-label">{{ result.label }}</h2>
+      <div class="result-items">
+        {% for item in result.items %}
+          <button type="button" data-view-image="{{ item.image_url }}" data-view-title="{{ item.name }}" data-view-meta="{{ item.category|capfirst }} · {{ item.color }}" aria-label="View {{ item.name }}">
+            <img src="{{ item.image_url }}" alt="{{ item.name }}">
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <p class="match-summary">{{ result.summary }}</p>
+
+  <ul class="factors">
+    {% for f in result.factors %}
+      <li>
+        <div class="factor-head"><span>{{ f.name }}</span><b>{{ f.score }}</b></div>
+        <div class="factor-bar"><i style="width:{{ f.score }}%"></i></div>
+        <p>{{ f.note|capfirst }}.</p>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if result.tip %}<div class="alert alert-info match-tip"><svg class="ic"><use href="#i-info"/></svg><span><b>To improve:</b> {{ result.tip }}</span></div>{% endif %}
+
+  {% if result.wearable %}
+  <div class="match-actions">
+    {% if result.saved %}
+      <span class="btn btn-saved"><svg class="ic"><use href="#i-check"/></svg>Saved to Saved Looks</span>
+    {% else %}
+      <form method="post" action="{% url 'save_outfit' %}">
+        {% csrf_token %}
+        <input type="hidden" name="source" value="mix">
+        <input type="hidden" name="next" value="{{ result.url }}">
+        {% for item in result.items %}<input type="hidden" name="cloth_ids" value="{{ item.id }}">{% endfor %}
+        <button type="submit" class="btn btn-primary"><svg class="ic"><use href="#i-heart"/></svg>Save Outfit</button>
+      </form>
+    {% endif %}
+    <a href="{% url 'virtual_tryon' %}?items={{ result.ids }}" class="btn btn-outline"><svg class="ic"><use href="#i-tryon"/></svg>Try this on</a>
+  </div>
+  {% endif %}
+  <p class="match-how">Rated by Glamora's style engine from the AI tags of each piece: colour 35%, garment types 25%, style 25%, completeness 15%.</p>
+</div>
+{% else %}
+<div class="card match-card match-empty" data-score="" data-label="">
+  <svg class="ic ic-lg"><use href="#i-shuffle"/></svg>
+  <h2 class="match-label">{% if picked == 1 %}Pick one more piece{% else %}Pick two or more pieces{% endif %}</h2>
+  <p>Glamora rates how well they go together: colour harmony, garment types, style and whether it makes a complete outfit.</p>
+</div>
+{% endif %}

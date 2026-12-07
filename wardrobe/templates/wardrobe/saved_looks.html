@@ -1,0 +1,43 @@
+{% extends 'wardrobe/base_app.html' %}
+{% block title %}Saved Looks | Glamora{% endblock %}
+{% block content %}
+{% include 'wardrobe/_wardrobe_head.html' %}
+
+{% if looks %}
+  <div class="look-grid">
+    {% for look in looks %}
+      <div class="card card-hover look rise" style="--i:{{ forloop.counter0 }}; position:relative">
+        <a href="{% url 'saved_look_detail' look.id %}" class="look-link" aria-label="View {{ look.label|default:'Saved look' }}">
+          <div class="look-media">
+            {% include 'wardrobe/_look_media.html' %}
+            <span class="badge">{% if look.source == 'tryon' %}Try-on{% elif look.source == 'mix' %}Mix &amp; Match{% else %}Suggestion{% endif %}</span>
+          </div>
+          <div class="look-body">
+            <div class="look-label">{{ look.label|default:"Saved look" }}</div>
+            <div class="look-date">{{ look.created_at|date:"j M Y" }}</div>
+          </div>
+        </a>
+        <button type="button" class="look-delete-btn"
+                data-confirm="{% url 'delete_look' look.id %}"
+                data-confirm-title="Delete this look?"
+                data-confirm-text="Are you sure you want to delete this saved look? The clothes stay in your wardrobe."
+                data-confirm-button="Delete look"
+                aria-label="Delete this look"
+                title="Delete this look">
+          <svg class="ic ic-sm"><use href="#i-trash"/></svg>
+        </button>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <svg class="ic"><use href="#i-heart"/></svg>
+    <h3>No saved looks yet</h3>
+    <p>Press <b>Save Outfit</b> on an outfit suggestion or a Mix &amp; Match result, or save a try-on picture, and it will be kept here.</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center">
+      <a href="{% url 'outfit_suggestions' %}" class="btn btn-primary"><svg class="ic"><use href="#i-sparkles"/></svg>Outfit suggestions</a>
+      <a href="{% url 'virtual_tryon' %}" class="btn btn-outline"><svg class="ic"><use href="#i-tryon"/></svg>Virtual try-on</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+django>=5.2,<5.3
+pillow
+groq
+gradio_client
+numpy
+opencv-python

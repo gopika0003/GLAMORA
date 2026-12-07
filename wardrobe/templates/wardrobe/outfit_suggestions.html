@@ -1,0 +1,32 @@
+{% extends 'wardrobe/base_app.html' %}
+{% block title %}Outfit Suggestions | Glamora{% endblock %}
+{% block content %}
+<section class="banner rise">
+  <div class="banner-bg" aria-hidden="true"></div>
+  <div class="petals" data-petals="6" aria-hidden="true"></div>
+  <h1>Outfit Suggestions</h1>
+  <p>Glamora pairs the pieces in your own wardrobe and rates every pairing on colour, garment type and style. The best matches come first.</p>
+</section>
+
+{% if pairs or one_pieces %}
+  {% if pairs %}
+    <h2 class="section-title" style="margin-top:6px">Your Suggested Outfits</h2>
+    <div class="outfit-grid">
+      {% for outfit in pairs %}{% include 'wardrobe/_outfit_card.html' %}{% endfor %}
+    </div>
+  {% endif %}
+  {% if one_pieces %}
+    <h2 class="section-title">Complete Looks</h2>
+    <div class="outfit-grid">
+      {% for outfit in one_pieces %}{% include 'wardrobe/_outfit_card.html' %}{% endfor %}
+    </div>
+  {% endif %}
+{% else %}
+  <div class="empty">
+    <svg class="ic"><use href="#i-sparkles"/></svg>
+    <h3>Not enough items yet</h3>
+    <p>{% if has_clothes %}Add a top and a bottom that go together and Glamora will start pairing them.{% else %}Upload a few pieces so Glamora can suggest outfit combinations.{% endif %}</p>
+    <a href="{% url 'add_cloth' %}" class="btn btn-primary"><svg class="ic"><use href="#i-upload"/></svg>Upload your clothes</a>
+  </div>
+{% endif %}
+{% endblock %}

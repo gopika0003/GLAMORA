@@ -1,0 +1,38 @@
+{% extends 'wardrobe/base.html' %}
+{% load static %}
+{% comment %}Every admin page: the same green frame as the app, with its own top bar and menu.{% endcomment %}
+{% block body_class %}app admin{% endblock %}
+{% block body %}
+<div class="app-bg" aria-hidden="true"></div>
+<div class="admin-shell">
+  <header class="admin-top">
+    <a href="{% url 'admin_dashboard' %}" class="admin-brand">
+      <img src="{% static 'wardrobe/brand/glamora-logo.webp' %}" alt="Glamora" width="44" height="44">
+      <span>Glamora <b>Admin</b></span>
+    </a>
+    <nav class="admin-nav" aria-label="Admin">
+      <a href="{% url 'admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}is-active{% endif %}"><svg class="ic ic-sm"><use href="#i-users"/></svg>Users</a>
+    </nav>
+    <details class="account">
+      <summary aria-label="Admin account menu" title="{{ request.user.username }}">
+        <span class="account-icon"><svg class="ic"><use href="#i-shield"/></svg></span>
+      </summary>
+      <div class="account-menu">
+        <div class="account-who">
+          <span class="account-icon account-icon-sm"><svg class="ic ic-sm"><use href="#i-shield"/></svg></span>
+          <span><b>{{ request.user.username }}</b><small>Administrator</small></span>
+        </div>
+        <a href="{% url 'landing' %}"><svg class="ic ic-sm"><use href="#i-home"/></svg>Glamora home</a>
+        <form method="post" action="{% url 'admin_logout' %}">
+          {% csrf_token %}
+          <button type="submit"><svg class="ic ic-sm"><use href="#i-logout"/></svg>Log out</button>
+        </form>
+      </div>
+    </details>
+  </header>
+  <main class="panel admin-panel" id="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+{% block modals %}{% include 'wardrobe/_confirm_modal.html' %}{% endblock %}

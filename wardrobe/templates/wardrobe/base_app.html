@@ -1,0 +1,22 @@
+{% extends 'wardrobe/base.html' %}
+{% comment %}Every signed-in page: the dark green frame, the sidebar and the cream content panel.{% endcomment %}
+{% block body_class %}app{% endblock %}
+{% block body %}
+<div class="app-bg" aria-hidden="true"><div class="petals" data-petals="10"></div></div>
+<div class="app-shell">
+  <div class="nav-scrim" data-nav-close></div>
+  {% include 'wardrobe/_sidebar.html' %}
+  <main class="panel" id="main">
+    <div class="panel-top">
+      <button type="button" class="menu-btn" data-nav-open aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+      {% include 'wardrobe/_account.html' %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+{% block modals %}
+  {% include 'wardrobe/_confirm_modal.html' %}
+  {% include 'wardrobe/_viewer_modal.html' %}
+  {% block extra_modals %}{% endblock %}
+{% endblock %}

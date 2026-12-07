@@ -1,0 +1,61 @@
+{% extends 'wardrobe/admin/base.html' %}
+{% block title %}Admin dashboard | Glamora{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Admin Dashboard</h1>
+    <p class="page-sub">Registered users, statistics and account management.</p>
+  </div>
+</div>
+
+<div class="admin-stats">
+  <div class="card stat"><div><div class="stat-label">Users</div><div class="stat-value">{{ stats.users }}</div><div class="stat-note">{{ stats.new_users }} new this week</div></div><span class="stat-icon"><svg class="ic"><use href="#i-users"/></svg></span></div>
+  <div class="card stat"><div><div class="stat-label">Clothing items</div><div class="stat-value">{{ stats.items }}</div><div class="stat-note">across all wardrobes</div></div><span class="stat-icon"><svg class="ic"><use href="#i-hanger"/></svg></span></div>
+  <div class="card stat"><div><div class="stat-label">Virtual try-ons</div><div class="stat-value">{{ stats.tryons }}</div><div class="stat-note">{{ stats.tryons_week }} this week</div></div><span class="stat-icon"><svg class="ic"><use href="#i-tryon"/></svg></span></div>
+  <div class="card stat"><div><div class="stat-label">Saved looks</div><div class="stat-value">{{ stats.looks }}</div><div class="stat-note">{{ stats.avatars }} users have an avatar</div></div><span class="stat-icon"><svg class="ic"><use href="#i-heart"/></svg></span></div>
+</div>
+
+<section class="card admin-card">
+  <div class="admin-card-head">
+    <h2 class="section-title">Registered users</h2>
+    <form method="get" class="admin-search" role="search">
+      <svg class="ic ic-sm"><use href="#i-search"/></svg>
+      <input type="search" name="q" value="{{ query }}" placeholder="Search username or email" aria-label="Search users" class="form-input">
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>User</th><th>Joined</th><th>Last login</th><th class="num">Items</th><th class="num">Looks</th><th class="num">Try-ons</th><th class="actions-col">Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td><div class="user-cell">
+              <a href="{% url 'admin_user_detail' u.id %}{{ back_param }}" class="admin-user">
+                <span class="account-icon account-icon-sm"><svg class="ic ic-sm"><use href="#i-{% if u.is_staff %}shield{% else %}user{% endif %}"/></svg></span>
+                <span><b>{{ u.username|default:"(blank account)" }}</b><small>{{ u.email|default:"no email" }}</small></span>
+              </a>
+              {% if u.is_staff %}<span class="badge badge-gold">Admin</span>{% endif %}
+            </div></td>
+            <td>{{ u.date_joined|date:"j M Y"|default:"–" }}</td>
+            <td>{{ u.last_login|date:"j M Y, H:i"|default:"Never" }}</td>
+            <td class="num">{{ u.items }}</td>
+            <td class="num">{{ u.looks }}</td>
+            <td class="num">{{ u.tryons }}</td>
+            <td class="actions-col">
+              <a href="{% url 'admin_user_detail' u.id %}{{ back_param }}" class="icon-btn" title="View details" aria-label="View {{ u.username|default:'blank account' }}"><svg class="ic"><use href="#i-eye"/></svg></a>
+              {% if not u.is_staff and u != request.user %}
+                <a href="{% url 'admin_user_detail' u.id %}{{ back_param }}" class="icon-btn is-danger" title="Delete user" aria-label="Delete {{ u.username|default:'blank account' }}"
+                   data-confirm="{% url 'admin_delete_user' u.id %}" data-confirm-title="Delete this user?"
+                   data-confirm-text="Are you sure you want to delete {{ u.username|default:'this blank account' }}? Their account, clothes, avatar, saved looks and activity will be permanently deleted."
+                   data-confirm-button="Delete User"><svg class="ic"><use href="#i-trash"/></svg></a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="table-empty">{% if query %}No users match "{{ query }}".{% else %}No users yet.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

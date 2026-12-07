@@ -1,0 +1,43 @@
+{% extends 'wardrobe/base_app.html' %}
+{% block title %}Mix &amp; Match | Glamora{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Mix &amp; Match</h1>
+    <p class="page-sub">Pick two or more pieces. The rating updates as soon as you change your picks.</p>
+  </div>
+</div>
+
+{% if clothes %}
+  <div class="mix-layout">
+    <aside class="mix-result" id="matchResult" aria-live="polite" data-rate-url="{% url 'match_rating' %}">
+      {% include 'wardrobe/_match_result.html' %}
+    </aside>
+
+    <form method="post" action="{% url 'match_checker' %}" id="mixForm" class="mix-pick">
+      {% csrf_token %}
+      <div class="pick-grid">
+        {% for item in clothes %}
+          <label class="pick">
+            <input type="checkbox" name="items" value="{{ item.id }}" {% if item.id in selected_ids %}checked{% endif %}>
+            <div class="pick-card"><img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy"><span>{{ item.name }}</span></div>
+            <span class="pick-tick"><svg class="ic"><use href="#i-check"/></svg></span>
+          </label>
+        {% endfor %}
+      </div>
+      <div class="sticky-bar">
+        <span class="summary" id="mixSummary">Select at least two pieces to see their rating.</span>
+        <a href="#matchResult" class="btn btn-outline mix-jump" id="mixJump" hidden>See rating</a>
+        <button type="submit" class="btn btn-primary" id="mixSubmit"><svg class="ic"><use href="#i-shuffle"/></svg>Rate Outfit</button>
+      </div>
+    </form>
+  </div>
+{% else %}
+  <div class="empty">
+    <svg class="ic"><use href="#i-shuffle"/></svg>
+    <h3>Nothing to mix yet</h3>
+    <p>Upload a few pieces and come back to see which ones go together.</p>
+    <a href="{% url 'add_cloth' %}" class="btn btn-primary"><svg class="ic"><use href="#i-upload"/></svg>Upload your clothes</a>
+  </div>
+{% endif %}
+{% endblock %}

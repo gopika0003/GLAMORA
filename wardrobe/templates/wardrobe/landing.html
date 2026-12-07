@@ -1,0 +1,153 @@
+{% extends 'wardrobe/base.html' %}
+{% load static %}
+{% block title %}Glamora | Your style. Your story.{% endblock %}
+{% block head %}<link rel="preload" as="image" href="{% static 'wardrobe/img/hero-bg.webp' %}">{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block body %}
+<header class="hero">
+  {% comment %}The reference scene, rebuilt in layers so the garments can float: the background,
+  the green dress and the cream outfit, drifting petals and a slow shift of sunlight.{% endcomment %}
+  <div class="hero-scene" aria-hidden="true">
+    <div class="hero-stage">
+      <div class="hero-zoom">
+        <img class="hero-plate" src="{% static 'wardrobe/img/hero-bg.webp' %}" alt="">
+        <div class="hero-light"></div>
+        <img class="hero-float hero-dress" src="{% static 'wardrobe/img/hero-dress.webp' %}" alt="" style="left:4.21%; top:10.8%; width:31.08%">
+        <img class="hero-float hero-outfit" src="{% static 'wardrobe/img/hero-outfit.webp' %}" alt="" style="left:74.09%; top:9.26%; width:24.04%">
+      </div>
+      <div class="petals" data-petals="14"></div>
+    </div>
+    <img class="hero-mobile-float hero-dress" src="{% static 'wardrobe/img/hero-dress.webp' %}" alt="">
+    <img class="hero-mobile-float hero-outfit" src="{% static 'wardrobe/img/hero-outfit.webp' %}" alt="">
+    <div class="hero-shade"></div>
+  </div>
+
+  <nav class="hero-nav" aria-label="Main">
+    <a href="{% url 'landing' %}" class="hero-logo"><img src="{% static 'wardrobe/brand/glamora-logo.webp' %}" alt="Glamora" width="76" height="76"></a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="nav-cta">Dashboard <svg class="ic ic-sm"><use href="#i-arrow-right"/></svg></a>
+    {% else %}
+      <a href="{% url 'login' %}" class="nav-cta">Get Started <svg class="ic ic-sm"><use href="#i-arrow-right"/></svg></a>
+    {% endif %}
+  </nav>
+
+  <div class="hero-content">
+    <svg class="hero-spark" aria-hidden="true"><use href="#i-spark"/></svg>
+    <p class="hero-eyebrow">Your style. Your story.</p>
+    <h1 class="hero-title">GLAMORA</h1>
+    <div class="hero-slides">
+      <div class="hero-slide is-active" data-hero-slide>
+        <p class="hero-tagline">Discover. Style. Express.</p>
+        <p class="hero-text">Your personal AI wardrobe assistant, helping you find outfits that match your vibe, occasion and mood.</p>
+      </div>
+      <div class="hero-slide" data-hero-slide>
+        <p class="hero-tagline">Try it on. Before you wear it.</p>
+        <p class="hero-text">Create your own avatar and see the clothes from your wardrobe on it, exactly as they are.</p>
+      </div>
+      <div class="hero-slide" data-hero-slide>
+        <p class="hero-tagline">Mix. Match. Save.</p>
+        <p class="hero-text">Glamora pairs the pieces you own by colour and keeps the looks you love in one place.</p>
+      </div>
+    </div>
+    <div class="hero-actions">
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn-hero btn-hero-solid">Go to Dashboard <svg class="ic"><use href="#i-arrow-right"/></svg></a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn-hero btn-hero-solid">Get Started <svg class="ic"><use href="#i-arrow-right"/></svg></a>
+      {% endif %}
+    </div>
+  </div>
+
+  <a href="#how-it-works" class="hero-scroll">
+    <svg class="ic" viewBox="0 0 24 32" aria-hidden="true"><rect x="3.5" y="2.5" width="17" height="27" rx="8.5"/><path class="wheel" d="M12 8.5v5"/></svg>
+    <span>Scroll to explore</span>
+    <i class="hero-scroll-line"></i>
+  </a>
+  <span class="hero-line" aria-hidden="true"></span>
+  <div class="hero-pager">
+    <div class="hero-pager-dots">
+      <button type="button" class="is-active" data-hero-dot aria-label="Slide 1"></button>
+      <button type="button" data-hero-dot aria-label="Slide 2"></button>
+      <button type="button" data-hero-dot aria-label="Slide 3"></button>
+    </div>
+    <button type="button" data-hero-prev aria-label="Previous"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+    <button type="button" data-hero-next aria-label="Next"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+  </div>
+</header>
+
+<div class="land">
+  <section class="land-section" id="how-it-works">
+    <div class="land-head">
+      <p class="eyebrow">How it works</p>
+      <h2>From closet to outfit in five steps</h2>
+      <p>Glamora sorts, matches and styles the clothes you already own.</p>
+    </div>
+    <div class="steps">
+      <div class="card step rise" style="--i:0"><div class="action-icon"><svg class="ic"><use href="#i-upload"/></svg></div><h3>Upload</h3><p>Add a photo of each piece to your digital wardrobe.</p></div>
+      <div class="card step rise" style="--i:1"><div class="action-icon"><svg class="ic"><use href="#i-tag"/></svg></div><h3>Auto-tag</h3><p>AI detects the type and colour for you.</p></div>
+      <div class="card step rise" style="--i:2"><div class="action-icon"><svg class="ic"><use href="#i-sparkles"/></svg></div><h3>Get ideas</h3><p>Outfit suggestions for your mood and occasion.</p></div>
+      <div class="card step rise" style="--i:3"><div class="action-icon"><svg class="ic"><use href="#i-tryon"/></svg></div><h3>Try it on</h3><p>See the outfit on your own avatar.</p></div>
+      <div class="card step rise" style="--i:4"><div class="action-icon"><svg class="ic"><use href="#i-heart"/></svg></div><h3>Save looks</h3><p>Keep your favourite outfits for later.</p></div>
+    </div>
+  </section>
+
+  <section class="land-section couture-section" id="runway" aria-label="Couture In Motion">
+    <div class="land-head">
+      <p class="eyebrow">Couture in motion</p>
+      <h2>Where fabric meets weightless fluidity</h2>
+      <p>Billowing silks, draped organza, and tailored cuts floating in mid-air — preview how men's and women's silhouettes move in life.</p>
+    </div>
+
+    <div class="couture-stage" data-couture-stage>
+      <!-- Background: sunlit conservatory hall -->
+      <div class="couture-plate-wrap">
+        <img class="couture-plate" src="{% static 'wardrobe/img/fly-bg.webp' %}" alt="" loading="lazy">
+      </div>
+
+      <!-- Drifting petals -->
+      <div class="petals" data-petals="14"></div>
+
+      <!-- Male outfit flies in from the left -->
+      <div class="couture-fly couture-fly-left">
+        <img src="{% static 'wardrobe/img/fly-male.webp' %}" alt="Men's casual outfit in motion">
+      </div>
+
+      <!-- Female outfit flies in from the right -->
+      <div class="couture-fly couture-fly-right">
+        <img src="{% static 'wardrobe/img/fly-female.webp' %}" alt="Women's casual outfit in motion">
+      </div>
+    </div>
+  </section>
+
+  <section class="land-section features" id="features">
+    <div class="features-media" aria-label="Glamora Wardrobe Lifestyle">
+      <img src="{% static 'wardrobe/img/glamora-lifestyle.webp' %}" alt="Woman browsing her smart wardrobe on phone" loading="lazy" width="896" height="1120">
+    </div>
+    <div>
+      <p class="eyebrow">Why Glamora</p>
+      <h2 class="page-title" style="margin-top:10px">Everything your wardrobe needs</h2>
+      <ul class="feature-list">
+        <li><span class="action-icon"><svg class="ic"><use href="#i-image"/></svg></span><div><h3>Smart upload</h3><p>Take a photo and Glamora files it by category and colour.</p></div></li>
+        <li><span class="action-icon"><svg class="ic"><use href="#i-shuffle"/></svg></span><div><h3>Mix &amp; Match rating</h3><p>A score out of 100 for colour, garment type and style, with the reason.</p></div></li>
+        <li><span class="action-icon"><svg class="ic"><use href="#i-tryon"/></svg></span><div><h3>Virtual try-on</h3><p>Your real clothes on your own avatar, five try-ons a day.</p></div></li>
+        <li><span class="action-icon"><svg class="ic"><use href="#i-heart"/></svg></span><div><h3>Saved looks</h3><p>Keep try-ons and outfit ideas together in your wardrobe.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>Ready to meet your smart wardrobe?</h2>
+    <p>Create your free account and style your first outfit in minutes.</p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="btn-hero btn-hero-solid">Open your dashboard <svg class="ic"><use href="#i-arrow-right"/></svg></a>
+    {% else %}
+      <a href="{% url 'register' %}" class="btn-hero btn-hero-solid">Create Free Account <svg class="ic"><use href="#i-arrow-right"/></svg></a>
+    {% endif %}
+  </div>
+
+  <footer class="land-foot">
+    <img src="{% static 'wardrobe/brand/glamora-logo.webp' %}" alt="Glamora" width="64" height="64" loading="lazy">
+    © 2026 Glamora AI Wardrobe
+  </footer>
+</div>
+{% endblock %}

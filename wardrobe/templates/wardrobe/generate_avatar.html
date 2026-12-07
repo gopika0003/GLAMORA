@@ -1,0 +1,67 @@
+{% extends 'wardrobe/base_app.html' %}
+{% load static %}
+{% block title %}{% if profile.avatar_id %}Your Avatar{% else %}Create Your Avatar{% endif %} | Glamora{% endblock %}
+{% block content %}
+{% if profile.avatar_id %}
+  <div class="page-head"><div>
+    <h1 class="page-title">Your Avatar</h1>
+    <p class="page-sub">Saved privately to your account and used for every try-on. Only you can see it.</p>
+  </div></div>
+  <div class="avatar-layout">
+    <div class="avatar-frame rise"><img src="{% url 'private_image' profile.avatar_id %}" alt="Your avatar"></div>
+    <div class="rise" style="--i:1">
+      <p class="page-sub" style="margin-bottom:18px">To make a new avatar, delete this one first. Its face photo is deleted with it.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <a href="{% url 'virtual_tryon' %}" class="btn btn-primary"><svg class="ic"><use href="#i-tryon"/></svg>Go to Virtual Try-On</a>
+        <form method="post" action="{% url 'delete_avatar' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger-outline" data-confirm="{% url 'delete_avatar' %}"
+                  data-confirm-title="Delete your avatar?" data-confirm-text="Your avatar and its face photo will be deleted. You can create a new one straight away."
+                  data-confirm-button="Delete avatar"><svg class="ic"><use href="#i-trash"/></svg>Delete avatar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="narrow">
+    <div class="page-head"><div>
+      <h1 class="page-title">Create Your Avatar</h1>
+      <p class="page-sub">Upload one clear photo of your face. Every avatar uses the same Glamora base model, so the body is the same for everyone and only the face is yours. Your photo is stored privately in your account.</p>
+    </div></div>
+
+    {% if error %}<div class="alert alert-error"><svg class="ic"><use href="#i-info"/></svg><span>{{ error }}</span></div>{% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="card rise" style="padding:24px" data-busy="Creating your avatar… about 30 seconds">
+      {% csrf_token %}
+      {% if gender_known %}
+        <div class="base-note">
+          <img src="{% static 'wardrobe/base_models/' %}{{ profile.gender }}.jpg" alt="{{ profile.get_gender_display }} base model">
+          <p><b>{{ profile.get_gender_display }} model</b> (from your profile). Your face goes onto this model.</p>
+        </div>
+      {% else %}
+        <span class="field-label">Your avatar should be</span>
+        <div class="choice-row">
+          <label class="choice"><input type="radio" name="gender" value="female" required><span>Female</span></label>
+          <label class="choice"><input type="radio" name="gender" value="male" required><span>Male</span></label>
+        </div>
+      {% endif %}
+
+      <label class="dropzone" data-dropzone data-max-bytes="10485760">
+        <input type="file" name="face_photo" accept="image/png,image/jpeg,image/webp" required>
+        <img data-preview class="dropzone-preview" alt="Your photo" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>
+        <span class="dropzone-title" data-drop-title>Choose a face photo</span>
+        <span class="dropzone-note">JPG or PNG, up to 10 MB</span>
+      </label>
+      <div class="field-errors" data-drop-error hidden></div>
+      <ul class="tips">
+        <li><svg class="ic"><use href="#i-check"/></svg>Face the camera, with your whole face visible</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Good, even light, no sunglasses or face filters</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Only you in the photo</li>
+      </ul>
+      <button type="submit" class="btn btn-primary btn-block"><svg class="ic"><use href="#i-sparkles"/></svg>Create My Avatar</button>
+      <p class="page-sub" style="font-size:12.5px; margin-top:12px; text-align:center">This takes about 30 seconds. Please don't refresh the page.</p>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

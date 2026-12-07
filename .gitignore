@@ -1,0 +1,13 @@
+venv/
+.venv/
+**/venv/
+__pycache__/
+*.py[cod]
+.env
+glamora_project/local_secrets.py
+*.onnx
+!wardrobe/ml_models/face_detection_yunet_2023mar.onnx
+db.sqlite3
+db_backup.sqlite3
+tmp_cloth.png
+.DS_Store

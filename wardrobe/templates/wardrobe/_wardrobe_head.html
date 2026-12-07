@@ -1,0 +1,14 @@
+{% comment %}Title and tabs shared by My Wardrobe's two sections: the clothes and the Saved Looks.{% endcomment %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">My Wardrobe</h1>
+    <p class="page-sub">{% if tab == 'looks' %}Outfits you saved from try-on, suggestions and Mix &amp; Match.{% else %}{{ total }} item{{ total|pluralize }} in your closet.{% endif %}</p>
+  </div>
+  <a href="{% url 'add_cloth' %}" class="btn btn-primary"><svg class="ic"><use href="#i-plus"/></svg>Add Item</a>
+</div>
+<div class="toolbar">
+  <nav class="tabs" aria-label="Wardrobe sections">
+    <a href="{% url 'my_wardrobe' %}" class="tab{% if tab == 'clothes' %} is-active{% endif %}"><svg class="ic ic-sm"><use href="#i-shirt"/></svg>Clothes <span class="count">{{ total }}</span></a>
+    <a href="{% url 'saved_looks' %}" class="tab{% if tab == 'looks' %} is-active{% endif %}"><svg class="ic ic-sm"><use href="#i-heart"/></svg>Saved Looks <span class="count">{{ saved_count }}</span></a>
+  </nav>
+</div>
